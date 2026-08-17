@@ -1,0 +1,97 @@
+---
+// Drop-in replacement for astro-icon's <Icon /> component.
+// Supports the same API: <Icon name="mdi:menu" class="size-8" />
+//
+// Two icon sources:
+//   - Iconify icons via "prefix:name" (e.g. "mdi:menu", "fa-brands:github")
+//     backed by the @iconify-json/* packages.
+//   - Local SVGs in src/icons/ referenced by name (e.g. "logomark") or
+//     relative path (e.g. "platforms/x-twitter").
+import mdiIcons from "@iconify-json/mdi/icons.json";
+import faBrandsIcons from "@iconify-json/fa-brands/icons.json";
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+
+const iconifySets: Record<
+  string,
+  {
+    icons: Record<string, { body: string; width?: number; height?: number }>;
+    aliases?: Record<string, { parent: string }>;
+    width?: number;
+    height?: number;
+  }
+> = {
+  mdi: mdiIcons as never,
+  "fa-brands": faBrandsIcons as never,
+};
+
+// Eagerly load every local SVG as a raw string so we can inline it.
+const localSvgs = import.meta.glob("../icons/**/*.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+function resolveIconify(prefix: string, iconName: string) {
+  const set = iconifySets[prefix];
+  if (!set) return null;
+  let icon = set.icons[iconName];
+  if (!icon && set.aliases?.[iconName]) {
+    icon = set.icons[set.aliases[iconName].parent];
+  }
+  if (!icon) return null;
+  return {
+    body: icon.body,
+    width: icon.width ?? set.width ?? 24,
+    height: icon.height ?? set.height ?? 24,
+  };
+}
+
+function renderLocal() {
+  const key = Object.keys(localSvgs).find((k) =>
+    k.endsWith(`/icons/${name}.svg`),
+  );
+  if (!key) throw new Error(`Icon "${name}" not found in src/icons`);
+  // Drop the XML prolog and any width/height attributes so Tailwind
+  // size classes fully control the rendered dimensions, then inject
+  // the requested class onto the <svg> element.
+  let raw = localSvgs[key]
+    .replace(/<\?xml[^>]*\?>\s*/, "")
+    .replace(/\s+(width|height)=("[^"]*"|'[^']*')/g, "");
+  if (className) {
+    raw = raw.replace(/<svg\b/, `<svg class="${className}"`);
+  }
+  return raw;
+}
+
+const isIconify = name.includes(":");
+let iconify: { body: string; width: number; height: number } | null = null;
+let localMarkup = "";
+if (isIconify) {
+  const [prefix, iconName] = name.split(":");
+  iconify = resolveIconify(prefix, iconName);
+  if (!iconify) throw new Error(`Icon "${name}" not found`);
+} else {
+  localMarkup = renderLocal();
+}
+---
+
+{
+  isIconify && iconify ? (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={`0 0 ${iconify.width} ${iconify.height}`}
+      width={iconify.width}
+      height={iconify.height}
+      class={className}
+      set:html={iconify.body}
+    />
+  ) : (
+    <Fragment set:html={localMarkup} />
+  )
+}

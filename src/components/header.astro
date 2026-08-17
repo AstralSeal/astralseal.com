@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { Icon } from "astro-icon/components";
+import Icon from "~/components/Icon.astro";
 import ThemeSwitcher from "~/components/theme-switcher.astro";
 import type { NavItem } from "~/types";
 import astralsealLogo from "~/assets/astralseal_logo.png";
@@ -25,7 +25,7 @@ const navItems: Array<NavItem> = [
         loading="eager"
         alt="AstralSeal Logo"
       />
-      <h2 class="text-xl"><b>AstralSeal</b></h1>
+      <h2 class="text-xl"><b>AstralSeal</b></h2>
     <!--<Icon name="logomark" class="size-10" />-->
     <!-- <Icon name="wordmark" class="hidden h-4 sm:block" />-->
   </a>
@@ -144,6 +144,7 @@ const navItems: Array<NavItem> = [
 </noscript>
 
 <style>
+  @reference "../styles/index.css";
   .fixed-header {
     @apply fixed bottom-auto top-0;
     @apply border-default bg-default text-default;

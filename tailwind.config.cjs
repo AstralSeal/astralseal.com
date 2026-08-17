@@ -1,11 +1,21 @@
-const defaultTheme = require("tailwindcss/defaultTheme");
-
+// Loaded by Tailwind v4 through `@config` in src/styles/index.css.
+// No require() of tailwindcss internals or plugins here: v4's config compat
+// layer crashes on v3-style requires ("e is not a function"), and the
+// fluid-type plugin's utilities are not used anywhere in src/.
 module.exports = {
-  content: ["./src/**/*.{astro,html,js,jsx,svelte,ts,tsx,vue}"],
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter Variable", ...defaultTheme.fontFamily.sans],
+        sans: [
+          "Inter Variable",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+          "Apple Color Emoji",
+          "Segoe UI Emoji",
+          "Segoe UI Symbol",
+          "Noto Color Emoji",
+        ],
       },
       colors: {
         primary: "var(--color-primary)",
@@ -24,8 +34,4 @@ module.exports = {
       },
     },
   },
-  corePlugins: {
-    fontSize: false,
-  },
-  plugins: [require("tailwindcss-fluid-type")],
 };

@@ -1,6 +1,5 @@
 ---
 import { Image } from "astro:assets";
-import { Icon } from "astro-icon/components";
 import sealImage from "~/assets/seal/Kenny.webp";
 import astralsealLogo from "~/assets/astralseal_logo.png";
 import HeroImage from "~/components/hero-image.astro";
@@ -69,6 +68,7 @@ const sealImages = [
 </noscript>
 
 <style>
+  @reference "../styles/index.css";
   @keyframes float {
     0% {
       transform: translate3d(0, 0, 0);

@@ -1,7 +1,8 @@
 import { defineCollection, z } from "astro:content";
+import { glob } from "astro/loaders";
 
 const project = defineCollection({
-  type: "data",
+  loader: glob({ pattern: "**/*.json", base: "./src/content/project" }),
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1),

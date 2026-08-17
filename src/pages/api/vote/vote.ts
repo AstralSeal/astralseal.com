@@ -1,9 +1,10 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 
 export const POST: APIRoute = async (context) => {
-    const API_KEY = context.locals.runtime?.env.ASTRAL_API_KEY || import.meta.env.ASTRAL_API_KEY;
+    const API_KEY = env.ASTRAL_API_KEY || import.meta.env.ASTRAL_API_KEY;
     const request = context.request;
     const API_BASE = 'https://astralseal-llm.vercel.app/api/voting';
 
